@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>JEE Daily Marks Tracker</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f6f8;
+      margin: 0;
+      padding: 20px;
+    }
+
+    h1 {
+      text-align: center;
+      color: #333;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: auto;
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+
+    .form-group {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+      justify-content: center;
+    }
+
+    input, button {
+      padding: 10px;
+      font-size: 16px;
+    }
+
+    button {
+      background-color: #4CAF50;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background-color: #45a049;
+    }
+
+    canvas {
+      border: 1px solid #ccc;
+      margin-top: 20px;
+    }
+
+    .note {
+      text-align: center;
+      margin-top: 10px;
+      color: #555;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>📈 JEE Daily Marks Improvement Tracker</h1>
+
+  <div class="container">
+    <div class="form-group">
+      <input type="date" id="dateInput" />
+      <input type="number" id="markInput" placeholder="Enter Marks" min="0" max="300" />
+      <button onclick="addEntry()">Add</button>
+    </div>
+
+    <canvas id="chart" width="800" height="400"></canvas>
+    <div class="note">Y-axis: Date | X-axis: Marks</div>
+  </div>
+
+  <script>
+    const dates = [];
+    const marks = [];
+    const canvas = document.getElementById("chart");
+    const ctx = canvas.getContext("2d");
+
+    function addEntry() {
+      const date = document.getElementById("dateInput").value;
+      const mark = document.getElementById("markInput").value;
+
+      if (!date || mark === "") {
+        alert("Please enter both date and marks");
+        return;
+      }
+
+      dates.push(date);
+      marks.push(Number(mark));
+
+      document.getElementById("dateInput").value = "";
+      document.getElementById("markInput").value = "";
+
+      drawChart();
+    }
+
+    function drawChart() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      const maxMark = 300;
+      const barHeight = 25;
+      const gap = 10;
+      const startY = 40;
+
+      // X-axis
+      ctx.beginPath();
+      ctx.moveTo(100, 20);
+      ctx.lineTo(100, canvas.height - 20);
+      ctx.lineTo(canvas.width - 20, canvas.height - 20);
+      ctx.stroke();
+
+      // Labels
+      ctx.fillText("Marks →", canvas.width - 80, canvas.height - 5);
+      ctx.save();
+      ctx.rotate(-Math.PI / 2);
+      ctx.fillText("Dates", -canvas.height / 2, 20);
+      ctx.restore();
+
+      for (let i = 0; i < dates.length; i++) {
+        const barWidth = (marks[i] / maxMark) * (canvas.width - 150);
+        const y = startY + i * (barHeight + gap);
+
+        // Date label
+        ctx.fillText(dates[i], 10, y + 17);
+
+        // Bar
+        ctx.fillStyle = "#4CAF50";
+        ctx.fillRect(100, y, barWidth, barHeight);
+
+        // Mark value
+        ctx.fillStyle = "black";
+        ctx.fillText(marks[i], 105 + barWidth, y + 17);
+      }
+    }
+  </script>
+
+</body>
+</html>
